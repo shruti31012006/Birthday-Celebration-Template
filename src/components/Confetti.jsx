@@ -4,23 +4,17 @@ import "./Confetti.css";
 class ConfettiParticle {
   constructor(canvas) {
     this.x = Math.random() * canvas.width;
-    this.y = -10 - Math.random() * 100; // Start higher up
-    this.size = Math.random() * 10 + 6; // Bigger particles
-    this.speedY = Math.random() * 4 + 3; // Faster fall
-    this.speedX = Math.random() * 3 - 1.5; // More horizontal movement
+    this.y = -10 - Math.random() * 100;
+    this.size = Math.random() * 10 + 6;
+    this.speedY = Math.random() * 4 + 3;
+    this.speedX = Math.random() * 3 - 1.5;
     this.color = [
-      "#e91e63",
-      "#ff6b9d",
-      "#ffd1dc",
-      "#ffe6ee",
-      "#ffeb3b",
-      "#4caf50",
-      "#00bcd4",
-      "#9c27b0",
-      "#ff5722",
-    ][Math.floor(Math.random() * 9)];
+      "#e91e63", "#ff6b9d", "#ffd1dc",
+      "#ffeb3b", "#4caf50", "#00bcd4",
+      "#9c27b0", "#ff5722"
+    ][Math.floor(Math.random() * 8)];
     this.rotation = Math.random() * 360;
-    this.rotationSpeed = Math.random() * 6 - 3; // More rotation
+    this.rotationSpeed = Math.random() * 6 - 3;
     this.opacity = 1;
   }
 
@@ -28,7 +22,7 @@ class ConfettiParticle {
     this.y += this.speedY;
     this.x += this.speedX;
     this.rotation += this.rotationSpeed;
-    this.speedY += 0.1; // Gravity effect
+    this.speedY += 0.1;
   }
 
   draw(ctx) {
@@ -38,12 +32,9 @@ class ConfettiParticle {
     ctx.rotate((this.rotation * Math.PI) / 180);
     ctx.fillStyle = this.color;
 
-    // Draw different shapes
     if (Math.random() > 0.5) {
-      // Rectangle
       ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
     } else {
-      // Circle
       ctx.beginPath();
       ctx.arc(0, 0, this.size / 2, 0, Math.PI * 2);
       ctx.fill();
@@ -66,8 +57,6 @@ function Confetti() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
-    console.log("Confetti effect started!"); // Debug log
-
     const handleResize = () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
@@ -75,11 +64,12 @@ function Confetti() {
 
     window.addEventListener("resize", handleResize);
 
-    const particleCount = 200; // More particles
+    // Reduced particle count for performance
+    const particleCount = 100;
     for (let i = 0; i < particleCount; i++) {
       setTimeout(() => {
         particles.current.push(new ConfettiParticle(canvas));
-      }, i * 10); // Faster spawn rate
+      }, i * 20);
     }
 
     const animate = () => {
@@ -93,15 +83,12 @@ function Confetti() {
 
       if (particles.current.length > 0) {
         animationRef.current = requestAnimationFrame(animate);
-      } else {
-        console.log("Confetti animation complete"); // Debug log
       }
     };
 
     animate();
 
     return () => {
-      console.log("Confetti cleanup"); // Debug log
       window.removeEventListener("resize", handleResize);
       if (animationRef.current) {
         cancelAnimationFrame(animationRef.current);

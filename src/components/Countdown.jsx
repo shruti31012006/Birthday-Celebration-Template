@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import "./Countdown.css";
 
-function Countdown({ onBirthdayReached, birthdayReached }) {
+function Countdown({ onBirthdayReached, birthdayReached, targetDate }) {
   const [time, setTime] = useState({ hours: 0, minutes: 0, seconds: 0 });
   const [prevTime, setPrevTime] = useState({
     hours: null,
@@ -15,27 +15,31 @@ function Countdown({ onBirthdayReached, birthdayReached }) {
       return;
     }
 
-    // ═══════════════════════════════════════════════════════════════
-    // 🎂 SET YOUR BIRTHDAY DATE & TIME HERE 🎂
-    // ═══════════════════════════════════════════════════════════════
+    // === How to set the target date ===
+    // Pass a `targetDate` prop to this component. Supported values:
+    // - Date object: new Date('2026-01-30T00:00:00')
+    // - ISO string: '2026-01-30T00:00:00'
+    // - Test shorthand: 'NOW+2MIN' -> two minutes from now (useful while developing)
+    // If `targetDate` is omitted or invalid, the component falls back to
+    // the default below. Replace this ISO string with your real birthday.
+    const defaultTarget = new Date('2026-01-30T16:05:00');
 
-    const targetDate = new Date("2025-12-18T00:00:00");
-
-    // 📝 HOW TO USE:
-    // Replace the date above with your actual birthday
-    // Format: 'YYYY-MM-DD HH:MM:SS'
-    //
-    // Examples:
-    // - January 15, 2026 at midnight: '2026-01-15T00:00:00'
-    // - June 10, 2025 at 3:30 PM:    '2025-06-10T15:30:00'
-    // - December 25, 2025 at noon:   '2025-12-25T12:00:00'
-    //
-    // ⏰ Time format is 24-hour (00:00 = midnight, 12:00 = noon, 23:59 = 11:59 PM)
-    // ═══════════════════════════════════════════════════════════════
+    let parsedTarget;
+    if (targetDate === 'NOW+2MIN') {
+      parsedTarget = new Date(Date.now() + 2 * 60 * 1000);
+    } else if (targetDate) {
+      parsedTarget = targetDate instanceof Date ? targetDate : new Date(targetDate);
+      if (isNaN(parsedTarget)) {
+        console.warn('Countdown: invalid targetDate prop, falling back to default');
+        parsedTarget = defaultTarget;
+      }
+    } else {
+      parsedTarget = defaultTarget;
+    }
 
     const updateCountdown = () => {
       const now = new Date();
-      const diff = Math.max(0, targetDate - now);
+      const diff = Math.max(0, parsedTarget - now);
 
       const hours = Math.floor(diff / (1000 * 60 * 60));
       const minutes = Math.floor((diff / (1000 * 60)) % 60);
@@ -52,7 +56,7 @@ function Countdown({ onBirthdayReached, birthdayReached }) {
     const interval = setInterval(updateCountdown, 1000);
 
     return () => clearInterval(interval);
-  }, [onBirthdayReached, birthdayReached]);
+  }, [onBirthdayReached, birthdayReached, targetDate]);
 
   useEffect(() => {
     setPrevTime(time);
@@ -98,16 +102,6 @@ function Countdown({ onBirthdayReached, birthdayReached }) {
           prevValue={prevTime.seconds}
         />
       </div>
-
-      {/* ⚠️ TEST BUTTON - delete it from here⚠️ */}
-      <button
-        className="test-button"
-        onClick={onBirthdayReached}
-        title="Skip countdown and see celebration"
-      >
-        🎉 Test Celebration
-      </button>
-      {/* ⚠️ END TEST BUTTON - DELETE UP TO HERE ⚠️ */}
     </section>
   );
 }

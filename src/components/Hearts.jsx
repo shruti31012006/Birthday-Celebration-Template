@@ -3,18 +3,22 @@ import "./Hearts.css";
 
 function Hearts() {
   useEffect(() => {
+    const emojis = ["❤", "💖", "💗", "💕"];
+    const colors = ["#ff6b9d", "#ff99dd", "#ff69b4", "#ff1493"];
+
     const spawnHeart = () => {
       const heart = document.createElement("div");
       heart.className = "heart";
-      heart.textContent = "❤";
+      heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
 
       const x = Math.random() * window.innerWidth;
-      const size = 16 + Math.random() * 18;
+      const size = 16 + Math.random() * 16;
       const drift = -40 + Math.random() * 80;
       const duration = 6000 + Math.random() * 4000;
 
       heart.style.left = x + "px";
       heart.style.fontSize = size + "px";
+      heart.style.color = colors[Math.floor(Math.random() * colors.length)];
 
       document.querySelector(".hearts").appendChild(heart);
 
@@ -43,7 +47,8 @@ function Hearts() {
       requestAnimationFrame(animate);
     };
 
-    const interval = setInterval(spawnHeart, 600);
+    // Slower spawn rate for better performance
+    const interval = setInterval(spawnHeart, 1200);
 
     return () => clearInterval(interval);
   }, []);
